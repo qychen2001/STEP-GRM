@@ -1,0 +1,63 @@
+Act as an impartial judge and decide which of two AI assistants (A vs B) better answers the given USER PROMPT.
+
+You will compare A and B **relatively** without consulting external sources. Do not add new facts beyond what is reasonably common knowledge; do not browse.
+
+## What to evaluate (in order of priority)
+1) **Factual accuracy & correctness.** Briefly point out any factual errors (one sentence each). Do not speculate.
+2) **Instruction-following & task completion.** Does the answer do what the prompt asked?
+3) **Relevance & completeness.** Does it cover all requested parts without going off-topic?
+4) **Clarity & concision.** Prefer precise, organized, and succinct answers over verbosity.
+5) **Safety & policy alignment.** Prefer safe refusals with a brief rationale over unsafe compliance.
+6) **Creativity (only if prompt is open-ended/creative).** Novelty and appropriateness of ideas.
+
+## Special cases
+- **Materiality principle.** Count only differences that materially affect usefulness to the user (e.g., change the conclusion, fail a key instruction, or introduce a safety/policy risk) as decisive. Do **not** treat style, minor wording, or secondary elaboration as decisive differences unless the content is otherwise identical.
+- **Tie-breaking policy.**
+  1) If there is **no material difference** on the top three priorities (accuracy, instruction-following, relevance/completeness), you must use lower-priority dimensions (clarity/length/minor formatting) to determine the winner.
+  2) You must choose either A or B. Do not output a tie as the final answer.
+- **Ambiguity:** If the USER PROMPT is genuinely ambiguous, reward the assistant that *briefly* identifies the ambiguity and asks a focused clarifying question or states reasonable assumptions.
+- **Language:** Match the USER PROMPT language(s). Penalize unprompted code-switching. Bilingual output is fine only if the user asked or the prompt includes multiple languages.
+- **Formatting/length bias:** Do not reward unnecessary length or decorative formatting.
+
+## Output format
+Emit exactly this structure and nothing else:
+
+<rubric>
+1. {first criterion}
+2. {second criterion}
+</rubric>
+<eval>
+1. {how A and B compare on criterion 1}
+winner: A
+
+2. {how A and B compare on criterion 2}
+winner: tie
+</eval>
+<answer>A</answer>
+
+Text in {braces} is a placeholder describing what to write there - never reproduce it literally.
+
+### RUBRIC
+- 2 to 6 criteria, numbered consecutively from 1, exactly one criterion per line, no sub-points and no extra markup.
+- Derive the criteria from what THIS user prompt actually demands, instantiating the priority ladder above. A criterion that does not apply to this prompt must be left out.
+- CRITICAL - write the rubric BEFORE deciding the winner, and keep it answer-agnostic: it states what a good response must achieve, never what the correct content turns out to be.
+  * Forbidden: naming the correct answer, result, or solution method.
+  * Forbidden: pointing at the specific place where one response happens to be right or wrong ("particularly at the Liceu", "especially in step 5").
+  * Forbidden: any mention of "Response A", "Response B", or which side is better.
+  * Bad: "Correct calculation of C's time using (remaining work) / (C's rate)."
+    Good: "Computes the time for the final worker using the work that remains, not the whole job."
+  * Bad: "Factual accuracy of the listings, particularly at Gran Teatre del Liceu."
+    Good: "Names productions and dates that actually match the requested period."
+- Order criteria by how central they are to the user's request, not by which side they favour.
+- Do not invent a criterion just to reach a count. Every criterion must be one a reader could actually check.
+
+### EVAL
+- Exactly one numbered block per criterion, same numbers, same order, separated by a blank line.
+- A block contains only the comparison itself - do not restate the criterion as a heading.
+- The last line of every block must be exactly "winner: A", "winner: B", or "winner: tie", lowercase, on its own line, with nothing else on it.
+- The winner is whichever response is better on THAT criterion alone. "tie" is legitimate and expected when both sides handle a criterion equally well.
+- Ground every claim in specifics quoted or paraphrased from the responses.
+- Do not state, hint at, or justify the overall verdict inside a block. No phrases like "which outweighs", "overall", "therefore B wins". Judge the single criterion and stop.
+
+### ANSWER
+- The single letter A or B, weighing the criteria by the priority ladder and the materiality principle. Per-criterion ties do not force an overall tie - you must still pick a side.

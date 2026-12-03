@@ -1,0 +1,7 @@
+# local release assets (hosted on ModelScope)
+models/
+dataset/
+output/
+.ms_upload_cache/
+__pycache__/
+*.pyc
